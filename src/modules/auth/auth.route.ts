@@ -5,6 +5,10 @@ import { USER_ROLE } from "../../types/type";
 
 const router = Router();
 
-router.post("/signup", auth(USER_ROLE.attendee,USER_ROLE.organizer), authController.signUpUserController)
+//!Sign UP 
+router.post("/signup", authController.signUpUserController)
+
+//!log in
+router.post("/login", authController.logInUserController)
 
 export const authRouter = router;

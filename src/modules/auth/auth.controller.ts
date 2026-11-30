@@ -26,6 +26,29 @@ try {
 
 }
 
+//!Log In User Controller
+const logInUserController = async(req: Request, res: Response, next: NextFunction) =>{
+try {
+
+  const result = await authService.logInUserService(req.body);
+       
+        sendResponse(res,{
+          statusCode: 201,
+          success: true, 
+          message:  "Login successful",
+          data: result
+        })
+  
+    
+} catch (error) {
+  
+  next(error)
+}
+
+
+}
+
 export const authController = {
-    signUpUserController
+    signUpUserController,
+    logInUserController
 }
