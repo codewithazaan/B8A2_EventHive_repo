@@ -37,6 +37,19 @@ return async(req: Request, res: Response, next: NextFunction) =>{
             )
          }
 
+         //*Error Handle Of Typing Valid Email Format
+         const validEmailFormat : RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+         if(!validEmailFormat.test(email)){
+               return next(
+                new AppError(400, [{
+                    field: "email",
+                    message:"Please provide a valid email address"
+                }],
+                "validation failure"
+            )
+            )
+         }
+
              if(!password){
             return next(
                 new AppError(400, [{
