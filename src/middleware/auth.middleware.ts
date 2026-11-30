@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import type { Role } from "../types/type";
 import { AppError } from "./error.middleware";
+import { pool } from "../config/db";
 
 const auth = (...roles: Role[]) => {
 
@@ -20,6 +21,25 @@ return async(req: Request, res: Response, next: NextFunction) =>{
                 }],"Invalid role provided")
             )
         }
+
+        //*Existing Email Register Error Handle
+        const userEmail = await pool.query(`
+                SELECT * FROM users WHERE email=$1
+            `,[email])
+
+            if(userEmail.rows[0]){
+                return next(
+                    new AppError(
+                        409,
+                        [{
+                            field: "email",
+                            message: "email already registered"
+                        }],
+                        "Duplicate Email Conflict Error"
+                    )
+                )
+            }
+
         //?Validation For SIGN UP END
         next()
     } catch (error) {
