@@ -13,14 +13,52 @@ return async(req: Request, res: Response, next: NextFunction) =>{
         const{name, email, password, role} = req.body;
 
         //?Validation For SIGN UP START
-        if(role && !["attendee", "organizer"].includes(role)){
+
+         //todo Required filed Error Handle Condition
+         if(!name){
             return next(
                 new AppError(400, [{
-                     field: "role",
-                     message: "Allowed Role must be either attendee or organizer"
-                }],"Invalid role provided")
+                    field: "name",
+                    message: "Name must be provided"
+                }],
+                "validation failure"
             )
-        }
+            )
+         }
+
+             if(!email){
+            return next(
+                new AppError(400, [{
+                    field: "email",
+                    message: "email must be provided"
+                }],
+                "validation failure"
+            )
+            )
+         }
+
+             if(!password){
+            return next(
+                new AppError(400, [{
+                    field: "password",
+                    message: "password must be provided"
+                }],
+                "validation failure"
+            )
+            )
+         }
+
+         if(password.length < 8){
+               return next(
+                new AppError(400, [{
+                    field: "password",
+                    message: "Password length must be at least 8 characters"
+                }],
+                "validation failure"
+            )
+            )
+         }
+   
 
         //*Existing Email Register Error Handle
         const userEmail = await pool.query(`
@@ -39,6 +77,18 @@ return async(req: Request, res: Response, next: NextFunction) =>{
                     )
                 )
             }
+
+                 if(role && !["attendee", "organizer"].includes(role)){
+            return next(
+                new AppError(400, [{
+                     field: "role",
+                     message: "Allowed Role must be either attendee or organizer"
+                }],"Invalid role provided")
+            )
+        }
+
+           
+
 
         //?Validation For SIGN UP END
         next()
