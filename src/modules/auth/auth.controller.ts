@@ -19,6 +19,7 @@ try {
   console.log("Post Data", result.rows[0])
     
 } catch (error) {
+  
   next(error)
 }
 
