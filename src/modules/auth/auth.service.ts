@@ -4,6 +4,9 @@ import type { logInUserType, signUpUserType } from "./auth.interface";
 import { authRepository } from "./auth.repository";
 import { pool } from "../../config/db";
 import { AppError } from "../../middleware/error.middleware";
+import jwt, { type Secret, type SignOptions } from "jsonwebtoken";
+import { config } from "../../config/env";
+
 
 const signUpUserService = async(payload: signUpUserType) =>{
 
@@ -123,6 +126,27 @@ const logInUserService = async(payload : logInUserType) =>{
         }
 
         delete user.rows[0].password;
+
+        //todo Token generate
+        const userBody = user.rows[0];
+
+        const jwtPayload =  {
+            id: userBody.id,
+            role: userBody.role
+        }
+
+       const jwt_expires_in: SignOptions = {
+    expiresIn: config.jwt_expires_in 
+};
+
+const accessToken = jwt.sign(
+    jwtPayload,
+    config.jwt_secret as Secret,
+    jwt_expires_in
+);
+
+return {accessToken, user: user.rows[0]}
+        
 }
 
 
