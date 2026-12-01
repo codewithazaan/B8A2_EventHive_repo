@@ -103,13 +103,29 @@ const signUpUserService = async(payload: signUpUserType) =>{
 const logInUserService = async(payload : logInUserType) =>{
     const user = await authRepository.logInUserIntoDB(payload);
 
+    const{password} = payload;
+        //*email Exist
        if(user.rowCount === 0){
             throw new AppError(401, [{
                 field: "email",
                 message: "invalid email"
             }], "invalid email or password")
         }
+
+            //*password Match
+        const comparePassword = await bcrypt.compare(password, user.rows[0].password);
+
+        if(!comparePassword){
+               throw new AppError(401, [{
+                field: "password",
+                message: "invalid password"
+            }], "invalid email or password")
+        }
+
+        delete user.rows[0].password;
 }
+
+
 
 export const authService = {
     signUpUserService,
