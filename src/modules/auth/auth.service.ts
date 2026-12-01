@@ -101,7 +101,14 @@ const signUpUserService = async(payload: signUpUserType) =>{
 
 //! Log In User Service
 const logInUserService = async(payload : logInUserType) =>{
-    const result = await authRepository.logInUserIntoDB(payload);
+    const user = await authRepository.logInUserIntoDB(payload);
+
+       if(user.rowCount === 0){
+            throw new AppError(401, [{
+                field: "email",
+                message: "invalid email"
+            }], "invalid email or password")
+        }
 }
 
 export const authService = {
