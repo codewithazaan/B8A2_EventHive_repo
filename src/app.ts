@@ -1,6 +1,7 @@
 import express, { type Application } from "express";
 import { authRouter } from "./modules/auth/auth.route";
 import globalErrorHandler from "./middleware/error.middleware";
+import { eventRouter } from './modules/event/event.route';
 
 //!Application Create
 const app: Application = express()
@@ -13,7 +14,10 @@ app.use(express.urlencoded({extended: true}))
 //todo ROOT URL Created 
 app.use("/api/v1/auth", authRouter)
 
+//todo Create Event Root
+app.use("/api/v1/events", eventRouter)
 
+//todo Global Error Handler
 app.use(globalErrorHandler);
 
 
