@@ -11,7 +11,31 @@ const result = await pool.query(`
     `,[title, description, category, date, location, total_seats, available_seats, price, organizer_id]);
 
     return result.rows[0];
+};
+
+
+//! Get All Events From Database START
+const getAllEventsFromDB = async(search?: string) =>{
+    if(search){
+        const result = await pool.query(`
+            SELECT * FROM events
+            WHERE title ILIKE $1
+            OR description ILIKE $1
+            ORDER BY created_at DESC
+            `,[`%${search}%`]);
+
+            return result.rows;
+    }
+
+    const result = await pool.query(`
+        SELECT * FROM events
+        ORDER BY created_at DESC
+        `);
+
+        return result.rows;
 }
+//! Get All Events From Database END
 export const eventRepository = {
-    createEventIntoDB
+    createEventIntoDB,
+    getAllEventsFromDB
 }

@@ -76,9 +76,20 @@ const createEventService = async(payload : CreateEventType, organizer_id: number
     })
 
     return result;
+};
+
+//! Get All Events Service START
+const getAllEventsFromService = async(search?: string) =>{
+
+    const events = await eventRepository.getAllEventsFromDB(search);
+
+    return events;
+
 }
+//! Get All Events Service START
 
 
 export const eventService = {
-    createEventService
+    createEventService,
+    getAllEventsFromService
 }
