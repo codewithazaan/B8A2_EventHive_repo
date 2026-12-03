@@ -99,7 +99,7 @@ const getSingleEventFromService = async(id: number) =>{
             field: "id",
             message: "No event found with the provided ID."
         }
-    ],"Event not found")
+    ],"event not found")
     };
 
     return event;

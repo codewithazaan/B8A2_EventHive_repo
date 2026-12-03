@@ -1,7 +1,7 @@
 import { pool } from "../../config/db";
 import type { EventInsertType } from "./event.interface";
 
-
+//! Create Event START
 const createEventIntoDB = async(payload : EventInsertType) =>{
 
 const{title, description, category, date, location, total_seats, available_seats, price, organizer_id} = payload;
@@ -12,6 +12,7 @@ const result = await pool.query(`
 
     return result.rows[0];
 };
+//! Create Event END
 
 
 //! Get All Events From Database START
@@ -36,21 +37,36 @@ const getAllEventsFromDB = async(search?: string) =>{
 };
 //! Get All Events From Database END
 
+
 //? Get Single Event From Database START
 const getSingleEventFromDB = async(id: number) =>{
+    
     const result = await pool.query(`
-        SELECT events.*,
-        json_build_object(
-        'id', users.id,
-        'name', users.name,
-        'email', users.email
-        ) AS organizer
-         FROM events
-         JOIN users
-         ON events.organizer_id = users.id
-         WHERE events.id = $1
-        `,[id]);
-
+         SELECT
+            events.id,
+            events.title,
+            events.description,
+            events.category,
+            events.date,
+            events.location,
+            events.total_seats,
+            events.available_seats,
+            events.price,
+            events.organizer_id,
+            json_build_object(
+                'id', users.id,
+                'name', users.name,
+                'email', users.email
+            ) AS organizer,
+            events.created_at,
+            events.updated_at
+        FROM events
+        JOIN users
+        ON events.organizer_id = users.id
+        WHERE events.id = $1
+        `,
+        [id]);
+        
         return result.rows[0]
 };
 //? Get Single Event From Database END
