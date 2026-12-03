@@ -88,8 +88,29 @@ const getAllEventsFromService = async(search?: string) =>{
 }
 //! Get All Events Service START
 
+//? Get Single Event Service START
+const getSingleEventFromService = async(id: number) =>{
+
+    const event = await eventRepository.getSingleEventFromDB(id);
+
+    if(!event){
+        throw new AppError(404, [
+            {
+            field: "id",
+            message: "No event found with the provided ID."
+        }
+    ],"Event not found")
+    };
+
+    return event;
+    
+
+}
+//? Get Single Event Service END
+
 
 export const eventService = {
     createEventService,
-    getAllEventsFromService
+    getAllEventsFromService,
+    getSingleEventFromService
 }

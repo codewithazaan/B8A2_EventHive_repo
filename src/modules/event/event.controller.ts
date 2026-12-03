@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { eventService } from "./event.service";
 import sendResponse from "../../utils/sendResponse";
+import { AppError } from "../../middleware/error.middleware";
 
 const createEventController = async(req: Request, res: Response, next: NextFunction) =>{
 
@@ -45,10 +46,44 @@ const getAllEventsController = async(req: Request, res: Response, next: NextFunc
        return next(error)
         
     }
-}
+};
 //!Get All Events Controller END
+
+
+//? Get Single Event Controller START
+const getSingleEventController = async(req: Request, res: Response, next: NextFunction) =>{
+
+    try {
+
+        const id = Number(req.params.id);
+        
+        if(!Number.isSafeInteger(id) || id <= 0){
+            throw new AppError(400, [
+                {
+                field: "id",
+                message: "Invalid event ID"
+                }
+            ],"invalid id")
+        }
+        
+        const event = await eventService.getSingleEventFromService(id);
+
+        sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: "Event retrieved successfully",
+            data: event
+        });
+        
+    } catch (error) {
+        return next(error)
+    }
+
+}
+//? Get Single Event Controller EVENT
 
 export const eventController = {
     createEventController,
-    getAllEventsController
+    getAllEventsController,
+    getSingleEventController
 }

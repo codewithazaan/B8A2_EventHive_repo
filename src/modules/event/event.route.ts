@@ -11,4 +11,8 @@ router.post("/",auth(USER_ROLE.organizer),eventController.createEventController)
 router.get("/", eventController.getAllEventsController)
 //!Get All Events route END
 
+//! Get Single Event by ID START
+router.get("/:id", eventController.getSingleEventController)
+//! Get Single Event by ID END
+
 export const eventRouter = router;
