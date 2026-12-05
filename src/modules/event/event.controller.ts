@@ -2,8 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { eventService } from "./event.service";
 import sendResponse from "../../utils/sendResponse";
 import { AppError } from "../../middleware/error.middleware";
-import { pool } from "../../config/db";
-import { eventRepository } from './event.repository';
+
 
 const createEventController = async(req: Request, res: Response, next: NextFunction) =>{
 

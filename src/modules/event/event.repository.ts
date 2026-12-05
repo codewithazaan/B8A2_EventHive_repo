@@ -1,6 +1,6 @@
 import { pool } from "../../config/db";
 import { AppError } from "../../middleware/error.middleware";
-import type { AvailableSeatType, CreateEventType, EventInsertType } from "./event.interface";
+import type { CreateEventType, EventInsertType } from "./event.interface";
 
 //! Create Event START
 const createEventIntoDB = async(payload : EventInsertType) =>{
@@ -106,7 +106,7 @@ const deleteEventFromDB = async(eventId : number) =>{
             DELETE FROM events WHERE id=$1
         `,[eventId]);
 
-        // return result;
+        return result;
 
 
 }

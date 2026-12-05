@@ -1,5 +1,4 @@
 import { AppError } from "../../middleware/error.middleware";
-import { authRepository } from "../auth/auth.repository";
 import type {  CreateEventType } from "./event.interface";
 import { eventRepository } from './event.repository';
 
@@ -322,7 +321,7 @@ const deleteEventService = async(eventId: number, organizerId: number) =>{
 
     const result = await eventRepository.deleteEventFromDB(eventId);
 
-    // return result;
+    return result;
 }
 //!Delete Event Service END
 
