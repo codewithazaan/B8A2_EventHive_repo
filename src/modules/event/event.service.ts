@@ -152,7 +152,7 @@ const updateEventService = async(payload: CreateEventType, organizerId: number, 
     if(!OldEventData){
 
         throw new AppError(404,[{
-            field: "id",
+            field: "event id",
             message: "Unable to find an event with the provided ID."
         }],"event not found")
 
@@ -293,10 +293,44 @@ const updateEventService = async(payload: CreateEventType, organizerId: number, 
 }
 //!Update Event Service END
 
+//!Delete Event Service START
+const deleteEventService = async(eventId: number, organizerId: number) =>{
+
+    //*Get Old Event Data From DB By single Specified Event Id
+    const OldEventData = await eventRepository.getSingleEventFromDB(eventId);
+
+
+    //*Match Event Exist Or Not In DB
+    if(!OldEventData){
+
+        throw new AppError(404,[{
+            field: "event id",
+            message: "Unable to find an event with the provided ID."
+        }],"event not found")
+    }
+
+          //*Check OrganizerId Owner Is Valid Or Not
+    if(organizerId !== OldEventData.organizer_id){
+
+          throw new AppError(403,[{
+            field: "organizer_id",
+            message: "unauthorized access"
+        }],"not the owner")
+
+    }
+
+
+    const result = await eventRepository.deleteEventFromDB(eventId);
+
+    // return result;
+}
+//!Delete Event Service END
+
 
 export const eventService = {
     createEventService,
     getAllEventsFromService,
     getSingleEventFromService,
-    updateEventService
+    updateEventService,
+    deleteEventService
 }

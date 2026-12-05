@@ -19,4 +19,8 @@ router.get("/:id", eventController.getSingleEventController)
 router.patch("/:id",auth(USER_ROLE.organizer),eventController.updateEventController)
 //! Update Event Root Only Organizer END
 
+//!Delete Event Root Can Access Only Organizer START
+router.delete("/:id",auth(USER_ROLE.organizer),eventController.deleteEventController)
+//!Delete Event Root Can Access Only Organizer END
+
 export const eventRouter = router;

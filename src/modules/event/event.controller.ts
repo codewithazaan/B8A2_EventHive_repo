@@ -3,6 +3,7 @@ import { eventService } from "./event.service";
 import sendResponse from "../../utils/sendResponse";
 import { AppError } from "../../middleware/error.middleware";
 import { pool } from "../../config/db";
+import { eventRepository } from './event.repository';
 
 const createEventController = async(req: Request, res: Response, next: NextFunction) =>{
 
@@ -106,9 +107,33 @@ const updateEventController = async(req: Request, res: Response, next: NextFunct
 }
 //!Update Event Controller END
 
+//todo Delete Event Controller START
+const deleteEventController = async(req: Request, res: Response, next: NextFunction) =>{
+
+  try {
+
+      const eventId = Number(req.params.id);
+    const organizerId = req.user!.id;
+
+    const result = await eventService.deleteEventService(eventId, organizerId)
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Event deleted successfully",
+        data: null
+    })
+    
+  } catch (error) {
+    return next(error)
+  }
+}
+//todo Delete Event Controller END
+
 export const eventController = {
     createEventController,
     getAllEventsController,
     getSingleEventController,
-    updateEventController
+    updateEventController,
+    deleteEventController
 }
