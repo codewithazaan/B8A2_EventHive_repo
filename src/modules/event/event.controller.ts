@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { eventService } from "./event.service";
 import sendResponse from "../../utils/sendResponse";
 import { AppError } from "../../middleware/error.middleware";
+import { pool } from "../../config/db";
 
 const createEventController = async(req: Request, res: Response, next: NextFunction) =>{
 
@@ -82,8 +83,32 @@ const getSingleEventController = async(req: Request, res: Response, next: NextFu
 }
 //? Get Single Event Controller EVENT
 
+//!Update Event Controller START
+const updateEventController = async(req: Request, res: Response, next: NextFunction) =>{
+
+    try {
+        const eventBody = req.body;
+        const organizerId = req.user!.id;
+        const eventId = Number(req.params.id);
+        const result = await eventService.updateEventService(eventBody, organizerId, eventId)
+
+        sendResponse(res,{
+            statusCode:200,
+            success:true,
+            message:"Event updated successfully",
+            data: result
+        })
+    } catch (error) {
+        return next(error)
+        
+    }
+
+}
+//!Update Event Controller END
+
 export const eventController = {
     createEventController,
     getAllEventsController,
-    getSingleEventController
+    getSingleEventController,
+    updateEventController
 }

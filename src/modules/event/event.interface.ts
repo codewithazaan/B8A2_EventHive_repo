@@ -13,3 +13,7 @@ export interface EventInsertType extends CreateEventType {
     organizer_id: number;
 }
 
+// export type AvailableSeatType = {
+//         available_seats: number | undefined
+// }
+
