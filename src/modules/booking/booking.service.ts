@@ -19,11 +19,7 @@ const bookingEventTicketsService = async(payload: EventTicketType, attendeeId: n
         }],"validation failure")
 }
 
-  
 
-    // Error Cases: 400 validation failure / insufficient seats / event already passed · 401 · 403 organizer booking own event · 404 event not found
-
-      // Find the event by event_id. If not found, return 404 Not Found.
 
     //*Get Old Event Data From DB By single Specified Event Id
     const oldEventData = await eventRepository.getSingleEventFromDB(event_id);
@@ -37,8 +33,7 @@ const bookingEventTicketsService = async(payload: EventTicketType, attendeeId: n
         }],"event not found")
     }
 
-    // If the event's organizer_id equals req.user.id, return 403 Forbidden (organizers cannot book their own events).
-
+   
     //*Check OrganizerId Owner Is Valid Or Not
     if(attendeeId === oldEventData.organizer_id){
 
@@ -49,7 +44,7 @@ const bookingEventTicketsService = async(payload: EventTicketType, attendeeId: n
 
     }
 
-    // If the event date has already passed, return 400 Bad Request.
+  
 
     if(new Date(oldEventData.date) < new Date()){
              throw new AppError( 400,[{
@@ -59,7 +54,7 @@ const bookingEventTicketsService = async(payload: EventTicketType, attendeeId: n
 
     }
 
-    // Check if available_seats >= tickets_booked. If insufficient, return 400 Bad Request (Sold Out / Insufficient seats)
+ 
 
     if(!(oldEventData.available_seats >= ticketsBooked)){
 
@@ -70,26 +65,31 @@ const bookingEventTicketsService = async(payload: EventTicketType, attendeeId: n
 
     }
 
-    //Calculate total_price = event.price * tickets_booked.
-
+  
     const total_price  = oldEventData.price * ticketsBooked;
 
 
-    //Decrement available_seats on the event and insert the booking record with status confirmed.
-
-
-
-    console.log("Total Price", total_price)
+    // console.log("Total Price", total_price)
 
     
     //* Send Data From Service To Repository
-    const result = await bookingRepository.bookingEventTicketsRepository(payload, attendeeId, total_price);
+    const result = await bookingRepository.bookingEventTicketsInDB(payload, attendeeId, total_price);
 
     return result;
 
 }
 
 
+//!Get User Bookings Tickets Service START
+const getBookingEventTicketsService = async(attendeeId: number) =>{
+    const result = await bookingRepository.getBookingEventTicketsFromDB(attendeeId);
+
+    return result;
+}
+//!Get User Bookings Tickets Service END
+
+
 export const bookingService = {
-    bookingEventTicketsService
+    bookingEventTicketsService,
+    getBookingEventTicketsService
 }
