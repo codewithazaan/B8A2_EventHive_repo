@@ -5,7 +5,9 @@ import { USER_ROLE } from "../../types/type";
 
 const router = Router();
 
+//!Create New EVENT ROOT START
 router.post("/",auth(USER_ROLE.organizer),eventController.createEventController)
+//!Create New EVENT ROOT END
 
 //!Get All Events route START
 router.get("/", eventController.getAllEventsController)
