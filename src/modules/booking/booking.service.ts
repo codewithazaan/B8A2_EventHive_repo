@@ -69,11 +69,11 @@ const bookingEventTicketsService = async(payload: EventTicketType, attendeeId: n
     const total_price  = oldEventData.price * ticketsBooked;
 
 
-    // console.log("Total Price", total_price)
+    
 
     //*Decrement available_seats on the event and insert the booking record with status confirmed.
       const availableSeats = oldEventData.available_seats - ticketsBooked;
-      console.log(availableSeats)
+      
 
     
     //* Send Data From Service To Repository
@@ -93,7 +93,61 @@ const getBookingEventTicketsService = async(attendeeId: number) =>{
 //!Get User Bookings Tickets Service END
 
 
+//!Cancel Booking Event Tickets Service by specific attendeeID START
+const cancelBookingEventTicketsService = async(bookingId: number, attendeeId: number) =>{
+
+    //*get single booking ticket by booking.id
+    const singleBookingTicket = await bookingRepository.getSingleBookingTicketFromDB(bookingId);
+
+    //*Booking Ticket Exist Or Not In DB
+    if(!singleBookingTicket){
+
+            throw new AppError(404,[{
+            field: "booking id",
+            message: "Unable to find an booking ticket with the provided ID."
+        }],"booking not found")
+    }
+
+    //*Check Booking Ticket Ownership Valid Or Not
+    if(Number(singleBookingTicket.attendee_id) !== Number(attendeeId)){
+
+              throw new AppError(403,[{
+            field: "attendee_id",
+            message: "unauthorized access"
+        }],"booking belongs to another user")
+
+    }
+
+    //*Check Status was cancelled Or Not(Try to Double Cancelled in One ticket)
+    if(singleBookingTicket.status === "cancelled"){
+
+              throw new AppError(409,[{
+            field: "status",
+            message: "the booking status is already cancelled"
+        }],"already cancelled")
+
+    }
+
+    //*Try To Cancelled Ticket for passed Events error handle
+    if(new Date(singleBookingTicket.date) <= new Date()){
+
+            throw new AppError(400,[{
+            field: "date",
+            message: "Cannot cancel tickets for an event that has already ended."
+        }],"event already passed")
+
+    }
+
+   
+    const result = await bookingRepository.CancelBookingEventTicketsFromDB(bookingId, singleBookingTicket.tickets_booked, singleBookingTicket.event_id);
+
+    return result;
+}
+//!Cancel Booking Event Tickets Service by specific attendeeID END
+
+
 export const bookingService = {
     bookingEventTicketsService,
-    getBookingEventTicketsService
+    getBookingEventTicketsService,
+    cancelBookingEventTicketsService
 }

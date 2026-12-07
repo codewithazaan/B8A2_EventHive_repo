@@ -318,7 +318,20 @@ const deleteEventService = async(eventId: number, organizerId: number) =>{
 
     }
 
+    //*Check This Event Has Confirmed Status 
+    const confirmedBooking = await eventRepository.checkConfirmStatusFromDB(eventId);
 
+    if(confirmedBooking){
+
+             throw new AppError(400,[{
+            field: "booking status",
+            message: "Unable to delete this event because it has active confirmed bookings."
+        }],"event has confirmed bookings")
+
+    }
+
+
+    //*send EventID In DB
     const result = await eventRepository.deleteEventFromDB(eventId);
 
     return result;
@@ -333,3 +346,5 @@ export const eventService = {
     updateEventService,
     deleteEventService
 }
+
+

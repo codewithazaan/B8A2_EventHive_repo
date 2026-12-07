@@ -13,6 +13,10 @@ router.post("/",auth(USER_ROLE.organizer, USER_ROLE.attendee), bookingController
 router.get("/", auth(USER_ROLE.organizer, USER_ROLE.attendee), bookingController.getBookingEventTicketsController)
 //!Get User Bookings Tickets By Get Method ROOT END
 
+//!Cancel Booking Event Tickets ROOT by specific attendeeID START
+router.patch("/:id/cancel", auth(USER_ROLE.organizer, USER_ROLE.attendee), bookingController.cancelBookingEventTicketsController)
+//!Cancel Booking Event Tickets ROOT by specific attendeeID END
+
 
 
 

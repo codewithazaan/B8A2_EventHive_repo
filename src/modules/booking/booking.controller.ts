@@ -51,10 +51,36 @@ const getBookingEventTicketsController = async(req: Request, res: Response, next
 }
 //!Get User Bookings Tickets Controller END
 
+//!Cancel Booking Event Tickets Controller by specific attendeeID START
+const cancelBookingEventTicketsController = async(req: Request, res: Response, next: NextFunction) =>{
+    try {
+
+        //*Get Event Id From Url
+        const bookingId = Number(req.params.id);
+        const attendeeId = req.user!.id;
+
+        const result = await bookingService.cancelBookingEventTicketsService(bookingId,  attendeeId);
+
+            sendResponse(res, {
+            statusCode:200,
+            success: true,
+            message: "Booking cancelled successfully",
+            data: result
+            
+        })
+        
+    } catch (error) {
+       return next(error)
+        
+    }
+}
+//!Cancel Booking Event Tickets Controller by specific attendeeID END
+
 
 export const bookingController = {
     bookingEventTicketsController,
-    getBookingEventTicketsController
+    getBookingEventTicketsController,
+    cancelBookingEventTicketsController
 }
 
 

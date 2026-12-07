@@ -99,6 +99,23 @@ const updateEventInDB = async(payload: CreateEventType, organizerId: number, eve
 }
 //! Update Event Into Database END
 
+//! Check Booking Ticket Status is Confirmed Or Not In DB START
+const checkConfirmStatusFromDB = async(eventId : number) =>{
+
+    const result = await pool.query(`
+            SELECT id 
+            FROM bookings
+            WHERE event_id = $1
+            AND status = 'confirmed'
+            LIMIT 1
+        `,[eventId]);
+
+        return result.rows[0];
+
+}
+//! Check Booking Ticket Status is Confirmed Or Not In DB END
+
+
 //!Delete Event Repository START
 const deleteEventFromDB = async(eventId : number) =>{
 
@@ -117,5 +134,6 @@ export const eventRepository = {
     getAllEventsFromDB,
     getSingleEventFromDB,
     updateEventInDB,
-    deleteEventFromDB
+    deleteEventFromDB,
+    checkConfirmStatusFromDB
 }

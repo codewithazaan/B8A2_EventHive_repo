@@ -53,11 +53,57 @@ const getBookingEventTicketsFromDB = async(attendeeId: number) =>{
 }
 //!Get User Bookings Tickets Repository END
 
+//!Get Single Booking Ticket By Booking ID START
+const getSingleBookingTicketFromDB = async(bookingId: number) =>{
+
+    const result = await pool.query(`
+            SELECT
+            bookings.id,
+            bookings.event_id,
+            bookings.attendee_id,
+            bookings.tickets_booked,
+            bookings.status,
+            events.date
+            FROM bookings
+            JOIN events
+            ON bookings.event_id = events.id
+            WHERE bookings.id = $1
+        `,[bookingId]);
+
+        return result.rows[0];
+
+}
+//!Get Single Booking Ticket By Booking ID END
+
+
+
+//!Cancel Booking Event Tickets Repository by specific attendeeID START
+const CancelBookingEventTicketsFromDB = async(bookingId: number, tickets_booked: number,event_id: number) =>{
+
+    await pool.query(`
+        UPDATE events 
+        SET available_seats = available_seats + $1
+        WHERE id = $2
+        `,[tickets_booked, event_id]);
+
+    const result = await pool.query(`
+        UPDATE bookings
+        SET status = 'cancelled'
+        WHERE id = $1
+        RETURNING *
+        `,[bookingId]);
+
+        return result.rows[0];
+}
+//!Cancel Booking Event Tickets Repository by specific attendeeID END
+
 
 
 export const bookingRepository = {
      bookingEventTicketsInDB,
-    getBookingEventTicketsFromDB
+     getBookingEventTicketsFromDB,
+     CancelBookingEventTicketsFromDB,
+     getSingleBookingTicketFromDB
     
 
 }
