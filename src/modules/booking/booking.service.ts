@@ -71,9 +71,13 @@ const bookingEventTicketsService = async(payload: EventTicketType, attendeeId: n
 
     // console.log("Total Price", total_price)
 
+    //*Decrement available_seats on the event and insert the booking record with status confirmed.
+      const availableSeats = oldEventData.available_seats - ticketsBooked;
+      console.log(availableSeats)
+
     
     //* Send Data From Service To Repository
-    const result = await bookingRepository.bookingEventTicketsInDB(payload, attendeeId, total_price);
+    const result = await bookingRepository.bookingEventTicketsInDB(payload, attendeeId, total_price, availableSeats);
 
     return result;
 

@@ -2,10 +2,17 @@ import { pool } from "../../config/db";
 import type { EventTicketType } from "./booking.interface";
 
 //! Booking Ticket Repository START
-const bookingEventTicketsInDB = async(payload: EventTicketType, attendeeId: number, total_price: number) =>{
+const bookingEventTicketsInDB = async(payload: EventTicketType, attendeeId: number, total_price: number, availableSeats: number) =>{
 
     //!Destructuring All The Needed Value FROM payload
     const{event_id, tickets_booked} = payload;
+
+    //?After Booking Event Tickets Decrease Available Seats In Events Table
+    await pool.query(`
+            UPDATE events 
+            SET available_seats = $1
+            WHERE id = $2
+        `,[availableSeats, event_id]);
 
     const result = await pool.query(`
         INSERT INTO bookings(event_id, attendee_id, tickets_booked, total_price) VALUES($1, $2, $3, $4) RETURNING *
