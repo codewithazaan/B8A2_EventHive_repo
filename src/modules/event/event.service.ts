@@ -283,9 +283,29 @@ const updateEventService = async(payload: CreateEventType, organizerId: number, 
     }
     }
 
-    const available_seats: number | undefined = total_seats !== undefined ? total_seats : undefined;
+    // const available_seats: number | undefined = total_seats !== undefined ? total_seats : undefined;
 
-     const result = await eventRepository.updateEventInDB(payload, organizerId, eventId, available_seats);
+    let availableSeats: number | undefined;
+
+    if(total_seats !== undefined){
+
+        const sold = await eventRepository.getSumConfirmedStatusTicketsFromDB(eventId);
+
+        availableSeats = total_seats - sold;
+
+        if(availableSeats < 0){
+
+            throw new AppError(400,[{
+            field: "available_seats",
+            message: "The seat count must be a positive integer"
+        }],"validation failure")
+
+        }
+    }
+
+
+
+     const result = await eventRepository.updateEventInDB(payload, organizerId, eventId, availableSeats);
 
      return result;
   

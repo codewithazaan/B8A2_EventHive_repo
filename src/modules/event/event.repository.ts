@@ -73,10 +73,23 @@ const getSingleEventFromDB = async(id: number) =>{
 //? Get Single Event From Database END
 
 
+//! get SUM All The booked_tickets With Confirmed Status to count START
+const getSumConfirmedStatusTicketsFromDB = async(eventId: number) =>{
+
+    const result = await pool.query(`
+            SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+            FROM bookings
+            WHERE event_id = $1
+            AND status = 'confirmed'
+        `,[eventId]);
+
+        return Number(result.rows[0].sold);
+}
+//! get SUM All The booked_tickets With Confirmed Status to count END
 
 
 //! Update Event Into Database START
-const updateEventInDB = async(payload: CreateEventType, organizerId: number, eventId: number, available_seats: number | undefined) =>{
+const updateEventInDB = async(payload: CreateEventType, organizerId: number, eventId: number, availableSeats: number | undefined) =>{
 
     const{title, description, category, date, location, total_seats, price} = payload;
 
@@ -93,7 +106,7 @@ const updateEventInDB = async(payload: CreateEventType, organizerId: number, eve
             price = COALESCE($8, price),
             organizer_id = $9
             WHERE id=$10 RETURNING *
-        `,[title ?? null, description ?? null, category ?? null, date ?? null, location ?? null, total_seats ?? null, available_seats, price ?? null, organizerId, eventId]);
+        `,[title ?? null, description ?? null, category ?? null, date ?? null, location ?? null, total_seats ?? null, availableSeats, price ?? null, organizerId, eventId]);
 
         return result.rows[0];
 }
@@ -135,5 +148,6 @@ export const eventRepository = {
     getSingleEventFromDB,
     updateEventInDB,
     deleteEventFromDB,
-    checkConfirmStatusFromDB
+    checkConfirmStatusFromDB,
+    getSumConfirmedStatusTicketsFromDB
 }
